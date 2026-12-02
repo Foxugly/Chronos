@@ -184,9 +184,9 @@ charset-normalizer==3.5.3 \
     --hash=sha256:fcb17f1d40c38912a2cdb56ea47aadac3527cd0b06fe24f3a0c4896febbea063 \
     --hash=sha256:fd0341b9dea133d187d7c5a2cd7e21ae6449a7b68ea8c2454f9cf77def11ec1b
     # via reportlab
-django==6.1.3 \
-    --hash=sha256:a0530e3fdac55d34ccc5893c36f6c57d7a7083064f3d414537e51473648b3290 \
-    --hash=sha256:b5d2d9e35295065d13b1927b3f19a59bd119f737aa6299def14ccca1ae3c8c0d
+django==6.1.4 \
+    --hash=sha256:15426d60693e8d1cdeb73cbbb776a2222a6953cf9e16de32e303bd9581e3cbef \
+    --hash=sha256:941282c664a01ab88c5d895c53ddcd30bb171df880a8f21cae526823ee6ce57b
     # via
     #   -r requirements.in
     #   django-allauth
