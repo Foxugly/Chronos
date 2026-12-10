@@ -1,8 +1,9 @@
 # Dependabot — configuration de flotte Foxugly (voir QuizOnline pour l'historique) :
 # mineures/correctives groupées chaque semaine ; les majeures arrivent en PR
 # séparées, jamais auto-fusionnées (relecture avec les notes de version), sauf
-# les familles liées au framework (Angular, Optimus UI, TypeScript…), ignorées
-# car elles doivent monter d'un bloc. Les correctifs de sécurité passent toujours.
+# la famille Angular (+ TypeScript, zone.js), ignorée : elle suit Optimus UI, dont
+# les majeures sont proposées et déclenchent la migration. PrimeNG est interdit.
+# Les correctifs de sécurité passent toujours.
 version: 2
 
 updates:
