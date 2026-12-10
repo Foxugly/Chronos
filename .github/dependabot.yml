@@ -1,6 +1,8 @@
 # Dependabot — configuration de flotte Foxugly (voir QuizOnline pour l'historique) :
-# mises à jour hebdomadaires groupées, majeures ignorées (une majeure est une
-# décision, pas une routine) ; les correctifs de sécurité passent quand même.
+# mineures/correctives groupées chaque semaine ; les majeures arrivent en PR
+# séparées, jamais auto-fusionnées (relecture avec les notes de version), sauf
+# les familles liées au framework (Angular, Optimus UI, TypeScript…), ignorées
+# car elles doivent monter d'un bloc. Les correctifs de sécurité passent toujours.
 version: 2
 
 updates:
@@ -12,9 +14,7 @@ updates:
     groups:
       python:
         patterns: ["*"]
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
