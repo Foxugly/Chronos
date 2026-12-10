@@ -3,8 +3,9 @@ name: Dependabot auto-merge
 # Active la fusion automatique (squash) des PR Dependabot qui ne sont pas une
 # majeure. GitHub ne fusionne qu'une fois tous les checks requis de la
 # protection de main au vert — ce workflow ne fusionne jamais une PR rouge.
-# Les majeures (ignorées en routine dans dependabot.yml ; un correctif de
-# sécurité peut en être une) restent ouvertes pour un humain.
+# Les majeures (proposées par dependabot.yml depuis le 2026-12-10, hors familles
+# liées au framework ; un correctif de sécurité peut en être une) ne sont jamais
+# fusionnées automatiquement : relecture humaine (ou Claude) avec les notes de version.
 #
 # La fusion se fait avec DEPENDABOT_AUTOMERGE_TOKEN (PAT à grain fin, rangé en
 # secret *Dependabot*) : une fusion faite avec GITHUB_TOKEN ne déclenche pas les
