@@ -344,7 +344,7 @@ pillow==13.0.0 \
     # via
     #   -r requirements.in
     #   reportlab
-psycopg[binary]==3.3.10 \
+psycopg==3.3.10 \
     --hash=sha256:29583a16c32c3472839df753e4297ce1b02511b3b0204d7f8e90c53de6a1d972 \
     --hash=sha256:a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440
     # via -r requirements.in
