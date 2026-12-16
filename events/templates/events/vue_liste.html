@@ -39,6 +39,16 @@ l'est en connaissance de cause.
         .fait-liste__source { flex: 0 0 auto; max-width: 14rem; }
         /* Déployé, le titre se lit en entier, à sa place : il passe à la ligne. */
         .fait-liste details[open] > summary .fait-liste__titre { white-space: normal; }
+        /* Téléphone (< 640 px) : une ligne ne tient pas date, source, titre et
+           trois boutons. Le résumé passe sur deux lignes (date + source, puis le
+           titre en pleine largeur) et les boutons quittent la superposition pour
+           une rangée à eux, sous le volet. */
+        @media (max-width: 639.98px) {
+            .fait-liste summary { flex-wrap: wrap !important; padding-right: 1rem !important; }
+            .fait-liste__source { flex: 0 1 auto; min-width: 0; max-width: none; }
+            .fait-liste__titre { flex-basis: 100%; }
+            .fait-liste__actions { position: static; justify-content: flex-end; padding: 0 1rem .5rem; }
+        }
         @media print {
             .fait-liste summary { padding-right: 1rem !important; flex-wrap: wrap !important; }
             .fait-liste__titre { white-space: normal !important; }
