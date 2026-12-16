@@ -23,6 +23,7 @@ from django.urls import path, include, reverse
 
 from admin_2fa.utils import needs_otp
 from admin_2fa.views import redirect_to_otp
+from config.pwa import manifeste
 from config.sante import sante
 from django.views.generic import TemplateView
 from django.views.i18n import set_language
@@ -76,6 +77,8 @@ def admin_login_redirect(request):
 
 urlpatterns = [
     path("health/", sante, name="sante"),
+    # Le manifeste de l'app installable (PWA) : public, sans donnée (config/pwa.py).
+    path("manifest.webmanifest", manifeste, name="manifeste"),
 # Le sélecteur de langue sert aussi avant la connexion et sur les liens
 # de partage : `set_language` ne lit ni n'écrit aucune donnée du dossier,
 # il pose un cookie et redirige vers `next`, qu'il valide lui-même

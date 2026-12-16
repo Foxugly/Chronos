@@ -1,0 +1,29 @@
+/*
+ * Chronos — l'admin Django au doigt (app installée, téléphone).
+ *
+ * L'admin est déjà responsive (rien ne déborde à 360 px) ; ses contrôles sont
+ * seulement petits. Au doigt, chacun fait au moins 44 px (WCAG 2.5.5). La
+ * souris garde l'admin tel quel. Chargé par templates/admin/base_site.html.
+ */
+@media (pointer: coarse) {
+  #user-tools a, #logout-form button, .theme-toggle, #toolbar input, #toolbar input[type="submit"],
+  .actions select, .actions button, .button, input[type="submit"], input[type="button"],
+  .submit-row a.deletelink, .submit-row a.closelink,
+  .datetimeshortcuts a, .related-widget-wrapper-link, .selector-chooser button,
+  #changelist-filter a, .paginator a {
+    display: inline-block; min-height: 44px; min-width: 44px; box-sizing: border-box;
+    line-height: 1.5; padding-top: 10px; padding-bottom: 10px;
+  }
+  .object-tools a { display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box; }
+  .theme-toggle { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+  #logout-form button { padding-left: 4px; padding-right: 4px; }
+  /* `body` en tête : responsive.css (chargé après) pose 2.25rem sur `.form-row select`. */
+  body input[type="text"], body input[type="email"], body input[type="password"], body input[type="number"],
+  body input[type="search"], body input[type="url"], body select, body textarea,
+  body .form-row input:not([type="checkbox"]):not([type="radio"]), body .form-row select, body .form-row textarea { min-height: 44px; box-sizing: border-box; }
+  .selector-chooseall, .selector-clearall { min-height: 44px; }
+  .datetimeshortcuts button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; vertical-align: middle; }
+  .selector-chooser .selector-add, .selector-chooser .selector-remove { width: 44px; height: 44px; }
+  input[type="checkbox"], input[type="radio"] { width: 22px; height: 22px; vertical-align: middle; }
+  .action-checkbox, .action-checkbox-column { padding: 11px; }
+}

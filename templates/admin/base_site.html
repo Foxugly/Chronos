@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% comment %}
+Étend le `admin/base_site.html` de Django (même nom : Django charge alors celui
+de l'application admin) sans en recopier les blocs. Ajoute seulement, pour
+l'app installée (PWA, docs/superpowers/specs/2026-12-16-pwa-design.md) : le
+manifeste, la couleur de la barre d'état, l'icône Apple, et des cibles de
+44 px au doigt (static/css/admin-mobile.css). Aucun script, aucun style en
+ligne : compatible avec la CSP. Hérité aussi par les pages de la 2FA.
+{% endcomment %}
+{% block extrastyle %}{{ block.super }}<link rel="stylesheet" href="{% static 'css/admin-mobile.css' %}">{% endblock %}
+{% block extrahead %}{{ block.super }}
+<link rel="manifest" href="{% url 'manifeste' %}">
+<link rel="apple-touch-icon" href="{% static 'img/pwa/chronos-180-v1.png' %}">
+<meta name="theme-color" content="#0f172a">
+{% endblock %}

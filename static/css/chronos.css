@@ -259,6 +259,37 @@ body.app-shell { background: var(--surface-2); color: var(--ink); display: flex;
 [data-bs-theme="dark"] .ql-snow .ql-fill { fill: var(--ink-soft); }
 [data-bs-theme="dark"] .ql-snow .ql-picker { color: var(--ink-soft); }
 
+/* ------------------------------------------ app installée : zones sûres */
+/* `viewport-fit=cover` (base.html) étend la page sous l'encoche et la barre
+   d'accueil : la topbar, le contenu et le footer s'en écartent. Hors encoche,
+   env() vaut 0 et max() rend le pas habituel. */
+.topbar { padding-top: env(safe-area-inset-top); }
+.topbar__inner, .main-container, .app-footer__inner {
+  padding-left: max(var(--content-pad), env(safe-area-inset-left));
+  padding-right: max(var(--content-pad), env(safe-area-inset-right));
+}
+.app-footer { padding-bottom: env(safe-area-inset-bottom); }
+
+/* --------------------------------------- écran tactile : cibles de 44 px */
+/* Au doigt (téléphone, tablette), chaque bouton, champ, onglet et entrée de
+   menu fait au moins 44 px de haut (WCAG 2.5.5, Apple HIG). La souris garde
+   les gabarits Bootstrap, plus denses. Par le padding plutôt que par un
+   `display: flex` : le texte reste centré et l'espace entre icône et libellé
+   ne disparaît pas. */
+@media (pointer: coarse) {
+  .btn { --bs-btn-padding-y: .6rem; min-width: 2.75rem; }
+  .btn-sm, .btn-group-sm > .btn { --bs-btn-padding-y: .65rem; }
+  .form-control, .form-select, .input-group-text { min-height: 2.75rem; }
+  .nav-tabs .nav-link, .dropdown-item, .topbar__link { padding-top: .7rem; padding-bottom: .7rem; }
+  .topbar__action, .topbar .selecteur-langue__declencheur { height: 2.75rem; min-width: 2.75rem; }
+  .btn-close { padding: .875em; }
+  /* Case et libellé forment la cible (le libellé coche aussi) : la ligne fait 44 px. */
+  .form-check { padding-top: .6rem; padding-bottom: .6rem; margin-bottom: 0; }
+  .ql-toolbar.ql-snow .ql-formats button { width: 2.75rem; height: 2.75rem; padding: .6rem; }
+  /* Les pages d'allauth (bouton brut, sans `.btn`) et la connexion. */
+  .auth-page button[type="submit"], .auth-page input[type="submit"] { min-height: 2.75rem; }
+}
+
 /* ---------------------------------------------------------------- impression */
 @media print {
   .topbar, .app-footer, .skip-link { display: none !important; }
