@@ -174,3 +174,18 @@ class DocumentsEvenementsTronquesTests(Base):
         lien = re.search(r'<a [^>]*data-voir-evenement[^>]*>', html).group(0)
         self.assertIn("text-truncate", lien)
         self.assertIn('title="%s"' % long, lien)
+
+
+class CompteurDePiecesTests(TestCase):
+    """Le compteur de pièces de la liste se lit dans les deux thèmes."""
+
+    def test_le_fond_suit_le_theme(self):
+        from pathlib import Path
+
+        gabarit = (Path(__file__).resolve().parents[1] / "templates/events/vue_liste.html").read_text(encoding="utf-8")
+        badge = re.search(r'<span class="([^"]*)"><i class="bi bi-paperclip', gabarit)
+        self.assertIsNotNone(badge)
+        classes = badge.group(1).split()
+        # text-bg-light force un fond blanc : en sombre, le texte gris clair y disparaît.
+        self.assertNotIn("text-bg-light", classes)
+        self.assertIn("bg-body-tertiary", classes)

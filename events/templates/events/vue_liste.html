@@ -39,6 +39,16 @@ l'est en connaissance de cause.
         .fait-liste__source { flex: 0 0 auto; max-width: 14rem; }
         /* Déployé, le titre se lit en entier, à sa place : il passe à la ligne. */
         .fait-liste details[open] > summary .fait-liste__titre { white-space: normal; }
+        /* Téléphone (< 640 px) : une ligne ne tient pas date, source, titre et
+           trois boutons. Le résumé passe sur deux lignes (date + source, puis le
+           titre en pleine largeur) et les boutons quittent la superposition pour
+           une rangée à eux, sous le volet. */
+        @media (max-width: 639.98px) {
+            .fait-liste summary { flex-wrap: wrap !important; padding-right: 1rem !important; }
+            .fait-liste__source { flex: 0 1 auto; min-width: 0; max-width: none; }
+            .fait-liste__titre { flex-basis: 100%; }
+            .fait-liste__actions { position: static; justify-content: flex-end; padding: 0 1rem .5rem; }
+        }
         @media print {
             .fait-liste summary { padding-right: 1rem !important; flex-wrap: wrap !important; }
             .fait-liste__titre { white-space: normal !important; }
@@ -85,7 +95,7 @@ l'est en connaissance de cause.
                         <span class="fw-semibold text-truncate fait-liste__titre" title="{{ evenement.title }}">{{ evenement.title }}</span>
                         {% for etiquette in evenement.etiquettes.all %}<span class="badge rounded-pill text-bg-light border flex-shrink-0 d-none d-md-inline-block"><i class="bi bi-tag me-1" aria-hidden="true"></i>{{ etiquette.nom }}</span>{% endfor %}
                         {% if pieces %}
-                            <span class="badge text-bg-light border text-body-secondary flex-shrink-0"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ pieces|length }}</span>
+                            <span class="badge bg-body-tertiary border text-body-secondary flex-shrink-0"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ pieces|length }}</span>
                         {% endif %}
                     </summary>
                     <div class="px-3 pb-3">

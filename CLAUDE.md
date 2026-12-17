@@ -344,6 +344,13 @@ before render by an inline `<head>` script **with the CSP nonce** (sets `data-bs
 allauth pages share one `auth-card`, opened/closed by the `avant_contenu` / `apres_contenu`
 blocks of `base.html`. `/confidentialite/` is public (owner to review the wording).
 
+**Installable app (PWA, 2026-12-16, `docs/superpowers/specs/2026-12-16-pwa-design.md`)**: manifest served by
+the view `config/pwa.py` at `/manifest.webmanifest` (public, `application/manifest+json`, 1 h cache), icons
+`static/img/pwa/chronos-*-v1.png` (**versioned names**: `/static/` is cached 7 days, names are not hashed — a new
+icon is a new `-v2` name), head tags in `base.html` and `templates/admin/base_site.html`, `viewport-fit=cover` with
+`env(safe-area-inset-*)` padding. **No service worker** (CSP unchanged). Touch targets are 44 px under
+`@media (pointer: coarse)` (`chronos.css`, `admin-mobile.css`); every page must fit 360 px with no sideways scroll.
+
 No npm, no bundler, no build step. Bootstrap 5.3.8, Bootstrap Icons, vis-timeline (the **standalone**
 UMD build, which bundles vis-data — the root build on cdnjs is deprecated), FullCalendar,
 Font Awesome (CSS webfont only — its JS core, unused, was dropped from the timeline on 2026-11-22),
