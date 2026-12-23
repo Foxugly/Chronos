@@ -191,9 +191,9 @@ django==6.1.4 \
     #   -r requirements.in
     #   django-allauth
     #   django-otp
-django-allauth==65.23.2 \
-    --hash=sha256:cd5be8fee121e25c67646cbf2ea1bfe4dde44553977829c1881087b65ed05c5f \
-    --hash=sha256:e2e4d20f5a177772bf3f79955c722b7ac64b956946396b792a7b2e09eafe99a4
+django-allauth==65.23.3 \
+    --hash=sha256:02245147372d94304f7767ecd518df32ecc42241707cd6f2c9d4a8cf1412222b \
+    --hash=sha256:f95ba11076a8e45589fee1732e881b27563453b19d1fd58814506f3fb4b76487
     # via -r requirements.in
 django-otp==1.8.1 \
     --hash=sha256:284cd8cc79a05cbcf7fc38cef93414d824a9422c88381e15f227afa94382554c \
