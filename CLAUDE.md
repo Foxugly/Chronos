@@ -698,6 +698,11 @@ each mail into an event. Set-up on the Microsoft side: `docs/superpowers/import-
   Outlook folder **named after the Chronos dossier**. Everything else is left where it is and never
   named in the logs. A mail that fails stays in the inbox and is retried while in the window.
   Re-running is safe (`CourrielImporte`). Owner's decision, 2026-10-09.
+- **Alias in Bcc** (owner's decision, 2026-12-29): such a mail carries no trace of the alias.
+  `import_courriels.dossier_de_la_reponse` attaches it only if its author is one of the dossier's
+  `adresses_envoi` (settings page, owner only, journaled) **and** passed DMARC
+  (`courriels.expediteur_authentifie`: every `dmarc=` must pass, the envelope address is copied in that
+  header), and if it quotes a mail already in that dossier **and in no other**. Else left alone, as before.
 - **« Relever les courriels »** (`dossier_relever`, POST, writers only, 404 otherwise) runs the same
   relève at once — `relever_la_boite()` in `events/import_courriels.py`, shared with the command.
   Both take one PostgreSQL advisory lock (`verrou_de_releve`): never two relèves at once; the timer

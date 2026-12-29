@@ -28,7 +28,7 @@ from django.utils import timezone
 from .alertes import CATEGORIE_ECHEC, alerter_echec_import
 from .couleurs import prochaine_couleur
 from .courriels import (
-    adresses, analyser_en_couches, en_markdown, lire,
+    adresses, analyser_en_couches, en_markdown, expediteur_authentifie, lire,
     verdict_d_authentification,
 )
 from .graph import ClientGraph
@@ -227,6 +227,27 @@ def _memoriser(dossier, analyse, evenement):
         expediteur=analyse.expediteur[:255], cite_de=cite_de, cite_le=cite_le, cite_objet=cite_objet,
         cite_a=cite_a,
     )
+
+
+def dossier_de_la_reponse(octets, ignorer=()):
+    """Le dossier d'un courriel qui ne porte aucun alias (envoyé en copie cachée), ou `None`.
+
+    Trois conditions, choix du propriétaire (2026-12-29) : l'auteur, authentifié, est
+    une des adresses d'envoi du dossier ; le courriel répond à un courriel déjà présent
+    dans ce dossier ; et dans ce dossier seulement — dans le doute, on ne range pas.
+    """
+    auteur = expediteur_authentifie(octets)
+    if not auteur:
+        return None
+    candidats = [d for d in Dossier.objects.exclude(alias_courriel=None).exclude(alias_courriel="")
+                 if auteur in d.adresses_envoi.split()]
+    if not candidats:
+        return None
+    # La dernière couche est le courriel reçu lui-même.
+    cites = citations(analyser_en_couches(octets, ignorer=ignorer)[-1])
+    trouves = [d for d in candidats
+               if any(c.correspond(empreinte_de_trace(t)) for t in _traces(d) for c in cites)]
+    return trouves[0] if len(trouves) == 1 else None
 
 
 def importer_couches(dossier, couches):
@@ -481,8 +502,8 @@ class Releve:
 
 def relever_la_boite(*, essai=False, decrire=None, signaler=None):
     """Parcourt les courriels reçus pendant `COURRIEL_FENETRE` : ceux qui visent
-    l'alias d'un dossier sont importés puis rangés dans un dossier Outlook du
-    nom de ce dossier ; les autres ne sont ni touchés ni cités. Un courriel en
+    l'alias d'un dossier (ou répondent à l'un de ses courriels, `dossier_de_la_reponse`)
+    sont importés puis rangés dans un dossier Outlook du nom de ce dossier ; les autres ne sont ni touchés ni cités. Un courriel en
     échec reste dans la boîte de réception (retenté au passage suivant).
 
     `decrire(analyse, dossier)` et `signaler(texte)` reçoivent ce qui mérite
@@ -500,7 +521,8 @@ def relever_la_boite(*, essai=False, decrire=None, signaler=None):
     for message in client.messages_recus(timezone.now() - settings.COURRIEL_FENETRE):
         try:
             octets = client.mime(message["id"])
-            dossier = dossier_destinataire(adresses(lire(octets), *ENTETES_DESTINATAIRES))
+            dossier = (dossier_destinataire(adresses(lire(octets), *ENTETES_DESTINATAIRES))
+                       or dossier_de_la_reponse(octets, ignorer))
         except Exception as erreur:  # illisible avant le tri : on passe au suivant
             # Rien ne dit encore que ce courriel vise un dossier : ni objet, ni
             # adresse, ni message d'erreur (qui peut en citer) — l'identifiant

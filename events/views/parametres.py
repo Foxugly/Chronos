@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _, ngettext
 
 from .. import exchange
 from ..couleurs import valider_couleur
-from ..forms import AliasCourrielForm, DossierNomForm, suffixe_des_alias
+from ..forms import AdressesEnvoiForm, AliasCourrielForm, DossierNomForm, suffixe_des_alias
 from ..graph import ErreurGraph
 from ..import_courriels import import_configure, relever_la_boite, verrou_de_releve
 from ..journal import consigner
@@ -140,6 +140,32 @@ def dossier_relever(request, dossier_id):
               objet=ngettext("%(n)d courriel importé", "%(n)d courriels importés", importes) % {"n": importes},
               details={"importes": importes, "deja": deja, "erreurs": bilan.erreurs})
     return redirect(retour)
+
+
+def dossier_adresses_envoi(request, dossier_id):
+    """« Mes adresses d'envoi » : ce qui rattache un courriel envoyé avec l'alias
+    en copie cachée. Réservé au propriétaire, POST uniquement, inscrit au journal."""
+    dossier = get_dossier_for_owner(request.user, dossier_id)
+    if request.method != "POST":
+        return redirect("dossier_parametres", dossier_id=dossier.pk)
+    avant = dossier.adresses_envoi
+    form = AdressesEnvoiForm(request.POST, instance=dossier)
+    if not form.is_valid():
+        for erreurs in form.errors.values():
+            for erreur in erreurs:
+                messages.error(request, erreur)
+        return redirect("dossier_parametres", dossier_id=dossier.pk)
+    apres = form.cleaned_data["adresses_envoi"]
+    if apres != avant:
+        with transaction.atomic():
+            dossier = form.save(commit=False)
+            dossier.save(update_fields=["adresses_envoi"])
+            consigner(
+                dossier, Journal.Action.DOSSIER_MODIFIE, request=request, objet=dossier.name,
+                details={"modele": "dossier", "changements": {"adresses_envoi": [avant, apres]}},
+            )
+        messages.success(request, _("Adresses d'envoi enregistrées."))
+    return redirect("dossier_parametres", dossier_id=dossier.pk)
 
 
 def dossier_alias_verifier(request, dossier_id):

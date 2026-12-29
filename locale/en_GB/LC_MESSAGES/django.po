@@ -3118,3 +3118,26 @@ msgid ""
 msgstr ""
 "Invitations and share links that are no longer in use (accepted, cancelled, "
 "revoked or expired) are erased %(jours)s days after they end."
+
+msgid "adresses d'envoi"
+msgstr "sending addresses"
+
+msgid "Mes adresses d'envoi"
+msgstr "My sending addresses"
+
+msgid "Adresses d'envoi enregistrées."
+msgstr "Sending addresses saved."
+
+msgid "Dix adresses d'envoi au plus."
+msgstr "Ten sending addresses at most."
+
+#, python-format
+msgid "« %(adresse)s » n'est pas une adresse valide."
+msgstr "“%(adresse)s” is not a valid address."
+
+#, python-format
+msgid "« %(adresse)s » est une adresse d'import, pas une adresse d'envoi."
+msgstr "“%(adresse)s” is an import address, not a sending address."
+
+msgid "Une par ligne. Une réponse envoyée depuis l'une d'elles avec l'alias en copie cachée (Cci) rejoint ce dossier si elle répond à un courriel qui s'y trouve déjà."
+msgstr "One per line. A reply sent from one of them with the alias in Bcc joins this file if it answers an email that is already in it."

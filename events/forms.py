@@ -513,6 +513,34 @@ class AliasCourrielForm(forms.ModelForm):
         return alias
 
 
+#: Au-delà, ce n'est plus la liste des adresses d'une personne.
+MAX_ADRESSES_ENVOI = 10
+
+
+class AdressesEnvoiForm(forms.ModelForm):
+    """Les adresses depuis lesquelles le propriétaire écrit : une par ligne, vide pour aucune."""
+
+    class Meta:
+        model = Dossier
+        fields = ["adresses_envoi"]
+
+    def clean_adresses_envoi(self):
+        saisie = (self.cleaned_data.get("adresses_envoi") or "").lower()
+        adresses = list(dict.fromkeys(a for a in re.split(r"[\s,;]+", saisie) if a))
+        if len(adresses) > MAX_ADRESSES_ENVOI:
+            raise ValidationError(_("Dix adresses d'envoi au plus."))
+        boite = (settings.COURRIEL_BOITE or "").strip().lower()
+        for adresse in adresses:
+            try:
+                validate_email(adresse)
+            except ValidationError:
+                raise ValidationError(_("« %(adresse)s » n'est pas une adresse valide.") % {"adresse": adresse})
+            if adresse == boite or Dossier.objects.filter(alias_courriel=adresse).exists():
+                raise ValidationError(_(
+                    "« %(adresse)s » est une adresse d'import, pas une adresse d'envoi.") % {"adresse": adresse})
+        return "\n".join(adresses)
+
+
 class DossierNomForm(forms.ModelForm):
     """Le nom du dossier, tel qu'il apparaît partout (liste, en-tête, export)."""
 
