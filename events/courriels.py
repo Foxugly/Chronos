@@ -159,6 +159,22 @@ def verdict_d_authentification(entete):
     return " ".join("%s=%s" % (m, vus[m]) for m in ("spf", "dkim", "dmarc") if m in vus)
 
 
+_DMARC = re.compile(r"\bdmarc\s*=\s*([a-z]+)", re.IGNORECASE)
+
+
+def expediteur_authentifie(octets):
+    """L'adresse de `From:`, si le serveur de réception l'a authentifiée (DMARC) ; « » sinon.
+
+    **Tous** les `dmarc=` de l'en-tête doivent réussir : l'adresse d'enveloppe,
+    choisie par l'expéditeur, y est recopiée et peut contenir « dmarc=pass ».
+    """
+    auteurs = adresses(lire(octets), "From")
+    verdicts = [v.lower() for v in _DMARC.findall(authentification(octets))]
+    if len(auteurs) != 1 or not verdicts or any(v != "pass" for v in verdicts):
+        return ""
+    return auteurs[0]
+
+
 def adresses(message, *entetes):
     """Toutes les adresses des en-têtes donnés, en minuscules."""
     valeurs = []

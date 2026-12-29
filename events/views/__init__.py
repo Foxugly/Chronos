@@ -11,6 +11,7 @@ from .doublons import dossier_doublons, doublons_ecarter, doublons_fusionner
 from .evenements import event_add, event_delete, event_detail, event_edit
 from .journal import dossier_export, dossier_journal
 from .parametres import (
+    dossier_adresses_envoi,
     dossier_alias,
     dossier_alias_verifier,
     dossier_etiquette,
@@ -40,6 +41,7 @@ __all__ = [
     "document_download",
     "dossier_access_revoke",
     "dossier_access_role",
+    "dossier_adresses_envoi",
     "dossier_alias",
     "dossier_alias_verifier",
     "dossier_creer",

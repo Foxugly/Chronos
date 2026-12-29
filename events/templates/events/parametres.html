@@ -176,6 +176,25 @@ propriétaire l'envoie, et il doit d'abord exister dans Exchange.
                     </form>
                 {% endif %}
 
+                {% if dossier.alias_courriel %}
+                    <form method="post" action="{% url 'dossier_adresses_envoi' dossier.pk %}" class="mt-4">
+                        {% csrf_token %}
+                        <label class="form-label" for="adresses-envoi">{% translate "Mes adresses d'envoi" %}</label>
+                        <textarea name="adresses_envoi" id="adresses-envoi" class="form-control" rows="2"
+                                  style="max-width: 34rem;" autocomplete="off" spellcheck="false"
+                                  aria-describedby="adresses-envoi-aide">{{ dossier.adresses_envoi }}</textarea>
+                        <div class="form-text" id="adresses-envoi-aide">
+                            {% blocktranslate trimmed %}
+                                Une par ligne. Une réponse envoyée depuis l'une d'elles avec l'alias en copie
+                                cachée (Cci) rejoint ce dossier si elle répond à un courriel qui s'y trouve déjà.
+                            {% endblocktranslate %}
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary mt-2">
+                            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{% translate "Enregistrer" %}
+                        </button>
+                    </form>
+                {% endif %}
+
                 {% if exchange_gere %}
                     <p class="small text-body-secondary mt-3 mb-2">
                         <i class="bi bi-cloud-check me-1" aria-hidden="true"></i>
