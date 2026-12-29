@@ -3154,3 +3154,26 @@ msgid ""
 msgstr ""
 "Uitnodigingen en deellinks die niet meer dienen (aanvaard, geannuleerd, "
 "ingetrokken of verlopen) worden %(jours)s dagen na hun einde gewist."
+
+msgid "adresses d'envoi"
+msgstr "verzendadressen"
+
+msgid "Mes adresses d'envoi"
+msgstr "Mijn verzendadressen"
+
+msgid "Adresses d'envoi enregistrées."
+msgstr "Verzendadressen opgeslagen."
+
+msgid "Dix adresses d'envoi au plus."
+msgstr "Hoogstens tien verzendadressen."
+
+#, python-format
+msgid "« %(adresse)s » n'est pas une adresse valide."
+msgstr "“%(adresse)s” is geen geldig adres."
+
+#, python-format
+msgid "« %(adresse)s » est une adresse d'import, pas une adresse d'envoi."
+msgstr "“%(adresse)s” is een importadres, geen verzendadres."
+
+msgid "Une par ligne. Une réponse envoyée depuis l'une d'elles avec l'alias en copie cachée (Cci) rejoint ce dossier si elle répond à un courriel qui s'y trouve déjà."
+msgstr "Eén per regel. Een antwoord dat vanaf een van deze adressen wordt verzonden met de alias in bcc komt in dit dossier als het een e-mail beantwoordt die er al in staat."

@@ -70,6 +70,12 @@ class Dossier(models.Model):
         ),
     )
 
+    # Les adresses depuis lesquelles le propriétaire écrit, une par ligne. Un
+    # courriel envoyé avec l'alias en copie cachée n'en porte aucune trace : il
+    # rejoint le dossier s'il vient d'une de ces adresses et répond à un courriel
+    # du dossier (`import_courriels.dossier_de_la_reponse`).
+    adresses_envoi = models.TextField(gettext_lazy("adresses d'envoi"), blank=True, default="", max_length=3000)
+
     # Le dernier numéro de pièce attribué dans ce dossier. Un compteur, et non
     # « le plus grand numéro existant » : supprimer la dernière pièce ne doit
     # pas rendre son numéro, déjà cité peut-être dans un courrier d'avocat.
