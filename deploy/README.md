@@ -2,11 +2,11 @@
 
 Référence : `OPERATIONS.md` (dépôt `Foxugly/foxugly-ops`), §3.12 « nouveau site », et
 QuizOnline, l'implémentation de référence. Port **8010**, base PostgreSQL 16 locale,
-application dans `/var/www/django_websites/Chronos` (la racine du dépôt est la racine Django).
+application dans `/srv/chronos/Chronos` (la racine du dépôt est la racine Django).
 
 Ce qui est versionné ici et installé **par le déploiement**, depuis le blob git validé :
 unités `chronos-*.service|timer`, `/usr/local/sbin/chronos-env-fetch.sh`, vhost nginx.
-Ce qui s'installe **une fois, à la main, par root** : sudoers, base, dossiers, premier clone.
+Ce qui s'installe **une fois, à la main, par root** : base, puis `deploy/box-setup.sh` (utilisateur, dossiers, premier clone).
 
 > **Sécurité des preuves.** Le dossier ne contient que des pièces de litige. Aucune
 > n'est servie en public : `/media/` répond 404, Django contrôle les droits puis
@@ -76,7 +76,7 @@ Exchange et Sentry s'ajoutent ensuite.
 | `DB_NAME` / `DB_USER` | String | `chronos` |
 | `DB_PASSWORD` | SecureString | celui de l'étape 3 |
 | `DB_HOST` / `DB_PORT` | String | `127.0.0.1` / `5432` |
-| `MEDIA_ROOT` | String | `/var/www/django_websites/Chronos/media` |
+| `MEDIA_ROOT` | String | `/srv/chronos/media` |
 | `PIECES_X_ACCEL_PREFIX` | String | `/_pieces_internes/` |
 | `GRAPH_TENANT_ID` | String | identifiant de l'organisation |
 | `GRAPH_CLIENT_ID` | String | application Entra « Chronos » (§6) |
@@ -96,24 +96,17 @@ il faut le niveau avancé. Encodage : `base64 -w0 chronos-exchange.pfx`.
 ## 5. Machine (root, une fois)
 
 ```bash
-# Dossiers
-install -d -o django -g www-data -m 750 /var/log/chronos
-install -d -o django -g www-data -m 700 /var/backups/chronos
+# Utilisateur chronos (sans sudo), dossiers, premier clone, venv : relire le script, puis le lancer.
+curl -fsSL https://raw.githubusercontent.com/Foxugly/Chronos/main/deploy/box-setup.sh -o /root/chronos-box-setup.sh
+bash /root/chronos-box-setup.sh
 
 # Dépôt public depuis le 2026-11-09 : plus de clé de déploiement, clone en HTTPS.
 # (Avant : dépôt privé, clé lecture seule et alias SSH github-chronos.)
 
-# Premier clone et environnement, en django (§3.11 : amorçage)
-sudo -u django bash -c 'umask 027; cd /var/www/django_websites && git clone https://github.com/Foxugly/Chronos.git'
-sudo -u django bash -c 'cd /var/www/django_websites/Chronos && /usr/bin/python3.14 -m venv .venv && .venv/bin/pip install --require-hashes --no-deps -r requirements.txt && .venv/bin/pip check'
-
-# Depuis le blob git validé, jamais par cp depuis l'arborescence de django (§3.10).
-cd /var/www/django_websites/Chronos
+# Depuis le blob git validé, jamais par cp depuis l'arborescence de l'application (§3.10).
+cd /srv/chronos/Chronos
 G="git -c safe.directory=$PWD show HEAD:deploy"
 
-# sudoers : vérifié avant d'être mis en place
-$G/sudoers/chronos-deploy > /tmp/chronos-deploy && visudo -cf /tmp/chronos-deploy   && install -o root -g root -m 0440 /tmp/chronos-deploy /etc/sudoers.d/chronos-deploy
-rm -f /tmp/chronos-deploy; visudo -c
 
 # Premier nginx (le déploiement le tient ensuite à jour)
 $G/nginx/chronos.foxugly.com.conf > /etc/nginx/sites-available/chronos.foxugly.com
@@ -188,8 +181,8 @@ $env:DJANGO_DEBUG="True"; $env:PYTHONUTF8="1"
 ```
 
 ```bash
-# Sur la machine, en django, avec l'environnement de /run/chronos/.env chargé
-cp -a /tmp/transfert/media/. /var/www/django_websites/Chronos/media/
+# Sur la machine, en chronos, avec l'environnement de /run/chronos/.env chargé
+cp -a /tmp/transfert/media/. /srv/chronos/media/
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py loaddata /tmp/transfert/chronos.json
 .venv/bin/python manage.py verifier_integrite > apres.txt     # comparer avec avant.txt : identique
@@ -206,6 +199,6 @@ compteur, journal et descriptions intacts.
 - Sentry : projet `chronos-backend`.
 - `OPERATIONS.md` : ligne d'inventaire (§2), ligne dans la table des rôles (§3.11).
 - Vérifications §3.12 : `/health/` 200 ;
-  `sudo find /var/www/django_websites/Chronos ! -type l \( -perm /020 -o -perm /004 \)` vide ;
-  `sudo -l -U django` ne montre que les autorisations attendues ;
+  `sudo find /srv/chronos/Chronos ! -type l \( -perm /020 -o -perm /004 \)` vide ;
+  `sudo -l -U chronos` ne montre aucune autorisation ;
   `curl -I https://chronos.foxugly.com/media/documents/x.pdf` → 404.

@@ -5,14 +5,14 @@ Requires=chronos-env-fetch.service
 
 [Service]
 Type=oneshot
-User=django
-Group=www-data
+User=chronos
+Group=chronos
 UMask=0027
-WorkingDirectory=/var/www/django_websites/Chronos
+WorkingDirectory=/srv/chronos/Chronos
 EnvironmentFile=/run/chronos/.env
 # Le SHA déployé (SENTRY_RELEASE), écrit par root au déploiement ; absent avant le premier.
 EnvironmentFile=-/var/lib/fleet-deploy/Chronos.release.env
-ExecStart=/var/www/django_websites/Chronos/.venv/bin/python manage.py purger_partages
+ExecStart=/srv/chronos/Chronos/.venv/bin/python manage.py purger_partages
 TimeoutStartSec=600
 # Durcissement (OPERATIONS.md §3.22). Jamais ProtectSystem=strict.
 NoNewPrivileges=yes

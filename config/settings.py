@@ -212,7 +212,7 @@ STATIC_URL = 'static/'
 # valeur fournie à l'exécution, ici `CHRONOS_VERSION` depuis SSM, sinon celle du code).
 VERSION = os.environ.get("CHRONOS_VERSION", "").strip() or "1.1.0"
 
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = Path(os.environ.get("STATIC_ROOT") or BASE_DIR / 'staticfiles')
 # Les fichiers de l'habillage commun à la flotte (logo, feuille de style des tokens).
 STATICFILES_DIRS = [BASE_DIR / 'static']
 MEDIA_URL = '/media/'

@@ -5,26 +5,27 @@ Requires=chronos-env-fetch.service
 
 [Service]
 Type=simple
-User=django
-Group=www-data
+User=chronos
+Group=chronos
 UMask=0027
-WorkingDirectory=/var/www/django_websites/Chronos
+WorkingDirectory=/srv/chronos/Chronos
 EnvironmentFile=/run/chronos/.env
 # Le SHA déployé (SENTRY_RELEASE), écrit par root au déploiement ; absent avant le premier.
 EnvironmentFile=-/var/lib/fleet-deploy/Chronos.release.env
 Environment="PYTHONUNBUFFERED=1"
+Environment="STATIC_ROOT=/srv/chronos/static"
 # --timeout 120 : changer un alias Exchange enchaîne deux connexions
 # PowerShell (ajout puis retrait), une dizaine de secondes chacune.
 # Pas de log d'accès : nginx journalise déjà chaque requête (sans query string
 # ni jeton, voir deploy/nginx), et celui de gunicorn gardait jetons de partage,
 # invitations et recherches `q=`, sans rotation (audit du 2026-10-18, I2).
-ExecStart=/var/www/django_websites/Chronos/.venv/bin/gunicorn --no-control-socket --workers 2 --timeout 120 \
+ExecStart=/srv/chronos/Chronos/.venv/bin/gunicorn --no-control-socket --workers 2 --timeout 120 \
     --bind 127.0.0.1:8010 \
-    --error-logfile /var/log/chronos/gunicorn-error.log \
+    --error-logfile - \
     config.wsgi:application
 # Durcissement (OPERATIONS.md §3.22) : pas d'élévation de privilèges, /tmp privé, système en
-# lecture seule (/usr, /boot, /etc). Jamais ProtectSystem=strict : /var/www et /var/log/chronos
-# doivent rester inscriptibles. pwsh (alias Exchange) n'appelle pas sudo et n'écrit que dans
+# lecture seule (/usr, /boot, /etc). Jamais ProtectSystem=strict : les pièces et
+# les sauvegardes (/srv/chronos) doivent rester inscriptibles. Erreurs : journalctl -u chronos-gunicorn. pwsh (alias Exchange) n'appelle pas sudo et n'écrit que dans
 # $HOME et /tmp.
 NoNewPrivileges=yes
 PrivateTmp=yes

@@ -63,12 +63,12 @@ jobs:
           #   5. normalisation finale des droits : 750 / 640, groupe www-data.
           #      chown -R -h ne suit aucun lien planté par django ; le chmod tourne
           #      EN DJANGO (root n'écrit jamais à travers l'arbre de django, §3.10).
-          A=/var/www/django_websites/Chronos
+          A=/srv/chronos/Chronos
           # Les blobs installés par root viennent du MIROIR NU DE ROOT
           # (/var/lib/fleet-deploy, root:root 700), alimenté depuis GitHub au SHA
           # déployé, en HTTPS (dépôt public depuis le 2026-11-09, plus de clé de
-          # déploiement) — jamais du .git de l'arbre django (refs, config, hooks
-          # réécrivables par django → escalade vers root). L'arbre django lit aussi
+          # déploiement) — jamais du .git de l'arbre de l'application (refs, config, hooks
+          # réécrivables par elle → escalade vers root). L'arbre de l'application lit aussi
           # l'URL HTTPS en clair, pas le remote de son .git.
           M=/var/lib/fleet-deploy/Chronos.git
           G="git --git-dir=$M show $SHA"
@@ -76,14 +76,14 @@ jobs:
           {
             "commands": [
               "set -eu",
-              "chown -R -h django:www-data $A",
-              "sudo -u django bash -c 'umask 027; cd $A && git fetch --quiet https://github.com/Foxugly/Chronos.git +main:refs/remotes/origin/main && git reset --hard --quiet origin/main'",
+              "chown -R -h chronos:chronos $A",
               "install -d -m 700 -o root -g root /var/lib/fleet-deploy",
               "[ -d $M ] || git init --quiet --bare $M",
               "git --git-dir=$M fetch --quiet --depth=1 https://github.com/Foxugly/Chronos.git $SHA",
               "git --git-dir=$M cat-file -e $SHA^{commit}",
               "git --git-dir=$M fetch --quiet https://github.com/Foxugly/Chronos.git refs/heads/main",
               "git --git-dir=$M merge-base --is-ancestor $SHA FETCH_HEAD || { echo \"refus : $SHA n'est pas sur main\" >&2; exit 1; }",
+              "sudo -u chronos bash -c 'umask 027; cd $A && git fetch --quiet https://github.com/Foxugly/Chronos.git +main:refs/remotes/origin/main && git reset --hard --quiet $SHA'",
               "$G:deploy/chronos-env-fetch.service > /etc/systemd/system/chronos-env-fetch.service",
               "$G:deploy/chronos-gunicorn.service > /etc/systemd/system/chronos-gunicorn.service",
               "$G:deploy/chronos-mail-import.service > /etc/systemd/system/chronos-mail-import.service",
@@ -92,11 +92,13 @@ jobs:
               "$G:deploy/chronos-purge.timer > /etc/systemd/system/chronos-purge.timer",
               "$G:deploy/fetch-env-from-ssm.sh > /usr/local/sbin/chronos-env-fetch.sh && chmod 0755 /usr/local/sbin/chronos-env-fetch.sh && chown root:root /usr/local/sbin/chronos-env-fetch.sh",
               "systemctl daemon-reload",
+              "/usr/local/sbin/chronos-env-fetch.sh",
               "systemctl enable --now chronos-purge.timer",
               "echo SENTRY_RELEASE=$SHA > /var/lib/fleet-deploy/Chronos.release.env.tmp && mv /var/lib/fleet-deploy/Chronos.release.env.tmp /var/lib/fleet-deploy/Chronos.release.env",
               "bash -c 'set -e; $G:deploy/nginx/chronos.foxugly.com.conf > /etc/nginx/sites-available/chronos.foxugly.com.new; cp -a /etc/nginx/sites-available/chronos.foxugly.com /etc/nginx/sites-available/chronos.foxugly.com.deploybak; mv /etc/nginx/sites-available/chronos.foxugly.com.new /etc/nginx/sites-available/chronos.foxugly.com; nginx -t || { mv /etc/nginx/sites-available/chronos.foxugly.com.deploybak /etc/nginx/sites-available/chronos.foxugly.com; exit 1; }; systemctl reload nginx'",
-              "sudo -u django bash $A/deploy/ssm-deploy.sh",
-              "chown -R -h django:www-data $A && sudo -u django chmod -R g-w,o-rwx $A"
+              "sudo -u chronos bash $A/deploy/ssm-deploy.sh",
+              "systemctl restart chronos-gunicorn.service",
+              "chown -R -h chronos:chronos $A && sudo -u chronos chmod -R g-w,o-rwx $A"
             ],
             "executionTimeout": ["900"]
           }

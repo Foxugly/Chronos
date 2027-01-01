@@ -102,14 +102,10 @@ class SauvegardeTests(TransactionTestCase):
 
         restantes = self.sauvegardes()
         self.assertEqual(len(restantes), 5)
-        self.assertEqual(
-            [n for n in restantes if not n.startswith("2026")],
-            [
-                "19990101-000000.partiel",
-                "20200101-000000",
-                "20200101-000000-bis",
-                "copie-manuelle",
-            ],
+        # La cinquième est la sauvegarde du jour (aucune année en dur : le test cassait au 1er janvier).
+        self.assertLessEqual(
+            {"19990101-000000.partiel", "20200101-000000", "20200101-000000-bis", "copie-manuelle"},
+            set(restantes),
         )
 
     def test_un_echec_ne_laisse_aucune_sauvegarde_et_n_elague_rien(self):

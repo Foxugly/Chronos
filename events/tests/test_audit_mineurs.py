@@ -322,5 +322,5 @@ class DeploiementTests(SimpleTestCase):
                 self.assertIn("$G:deploy/%s > /etc/systemd/system/%s" % (unite, unite), self.deploy)
         self.assertIn("systemctl enable --now chronos-purge.timer", self.deploy)
         lignes = (RACINE / "deploy" / "chronos-purge.service").read_text(encoding="utf-8").splitlines()
-        for directive in ("User=django", "NoNewPrivileges=yes", "PrivateTmp=yes", "ProtectSystem=full"):
+        for directive in ("User=chronos", "NoNewPrivileges=yes", "PrivateTmp=yes", "ProtectSystem=full"):
             self.assertIn(directive, lignes)
