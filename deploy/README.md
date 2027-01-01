@@ -96,7 +96,6 @@ il faut le niveau avancé. Encodage : `base64 -w0 chronos-exchange.pfx`.
 ## 5. Machine (root, une fois)
 
 ```bash
-# Dossiers
 # Utilisateur chronos (sans sudo), dossiers, premier clone, venv : relire le script, puis le lancer.
 curl -fsSL https://raw.githubusercontent.com/Foxugly/Chronos/main/deploy/box-setup.sh -o /root/chronos-box-setup.sh
 bash /root/chronos-box-setup.sh
