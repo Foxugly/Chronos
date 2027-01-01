@@ -312,9 +312,9 @@ sharing, invitations) is unchanged: password only, through allauth.
 - **Lost phone / locked out** (on the box, as the app's own unit would run it):
 
   ```bash
-  sudo systemd-run --wait --pipe --quiet --uid=django --gid=www-data \
-    -p EnvironmentFile=/run/chronos/.env -p WorkingDirectory=/var/www/django_websites/Chronos \
-    /var/www/django_websites/Chronos/.venv/bin/python manage.py admin_2fa_reset <username>
+  sudo systemd-run --wait --pipe --quiet --uid=chronos --gid=chronos \
+    -p EnvironmentFile=/run/chronos/.env -p WorkingDirectory=/srv/chronos/Chronos \
+    /srv/chronos/Chronos/.venv/bin/python manage.py admin_2fa_reset <username>
   ```
 
   `<username>` is the Django username (case-insensitive). It deletes the user's devices
@@ -858,7 +858,7 @@ Consequences that are easy to break:
 ## Architecture: production (AWS fleet, chronos.foxugly.com)
 
 Target: the Foxugly EC2 fleet (Ubuntu 24.04, Python 3.14 from deadsnakes — `/usr/bin/python3.14`, PostgreSQL 16, port **8010**,
-`/var/www/django_websites/Chronos`). Runbook: **`deploy/README.md`**; fleet rules: `OPERATIONS.md`.
+`/srv/chronos/Chronos`). Runbook: **`deploy/README.md`**; fleet rules: `OPERATIONS.md`.
 
 - **Settings fail closed outside DEBUG**: `SECRET_KEY` (bare fleet name; `DJANGO_SECRET_KEY` still
   read locally), `ALLOWED_HOSTS` (never `*`), and `DB_ENGINE=postgresql` are required — no silent

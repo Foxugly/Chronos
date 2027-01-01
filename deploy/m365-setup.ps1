@@ -281,9 +281,9 @@ Ok "configuration rechargée"
 
 Etape "Serveur : essai d'import à blanc (rien n'est créé ni déplacé)"
 Write-Host "  Les droits Exchange mettent 5 à 30 minutes à s'appliquer : un refus (403) juste après est normal." -ForegroundColor Yellow
-$essai = "sudo systemd-run --wait --pipe --quiet --uid=django --gid=www-data -p EnvironmentFile=/run/chronos/.env " +
-         "-p WorkingDirectory=/var/www/django_websites/Chronos " +
-         "/var/www/django_websites/Chronos/.venv/bin/python manage.py importer_courriels --essai"
+$essai = "sudo systemd-run --wait --pipe --quiet --uid=chronos --gid=chronos -p EnvironmentFile=/run/chronos/.env " +
+         "-p WorkingDirectory=/srv/chronos/Chronos " +
+         "/srv/chronos/Chronos/.venv/bin/python manage.py importer_courriels --essai"
 do {
     ssh -i $CleSsh $Serveur $essai
     $reussi = ($LASTEXITCODE -eq 0)

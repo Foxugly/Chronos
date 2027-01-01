@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Chronos — étape applicative du déploiement, lancée par SSM en tant que
-# django (voir .github/workflows/deploy.yml), après le `git reset` sur
+# chronos (voir .github/workflows/deploy.yml), après le `git reset` sur
 # origin/main et l'installation, par root, des unités et de nginx.
 #
 # Dépendances, migrations, fichiers statiques, redémarrage. Les catalogues de
@@ -9,7 +9,7 @@
 set -euo pipefail
 umask 027
 
-APP=/var/www/django_websites/Chronos
+APP=/srv/chronos/Chronos
 ENV_FILE=/run/chronos/.env
 cd "$APP"
 
@@ -61,9 +61,9 @@ while IFS='=' read -r cle valeur || [ -n "$cle" ]; do
   export "$cle=$valeur"
 done < "$ENV_FILE"
 
+export STATIC_ROOT=/srv/chronos/static
 .venv/bin/python manage.py migrate --noinput
 .venv/bin/python manage.py collectstatic --noinput --verbosity 0
 .venv/bin/python manage.py check --deploy --fail-level ERROR
 
-sudo /bin/systemctl restart chronos-gunicorn
-echo "[ssm-deploy] Chronos $(git rev-parse --short HEAD) déployé."
+echo "[ssm-deploy] Chronos $(git rev-parse --short HEAD) prêt (redémarrage par root)."

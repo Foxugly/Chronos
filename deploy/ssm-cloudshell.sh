@@ -45,7 +45,7 @@ put DB_NAME               String "chronos"
 put DB_USER               String "chronos"
 put DB_HOST               String "127.0.0.1"
 put DB_PORT               String "5432"
-put MEDIA_ROOT            String "/var/www/django_websites/Chronos/media"
+put MEDIA_ROOT            String "/srv/chronos/media"
 put PIECES_X_ACCEL_PREFIX String "/_pieces_internes/"
 put GRAPH_SENDER          String "$GRAPH_SENDER"
 
